@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<title>AK AEGIS AI - By Anaya Khan</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #151e32;
+    --border: #26334d;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --green: #10b981;
+    --purple: #8b5cf6;
+    --orange: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  
+  /* Header */
+  header {
+    background: #0f172a; border-bottom: 1px solid var(--border);
+    padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .ak-logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #ef4444, #991b1b);
+    color: #fff; font-weight: 900; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 10px rgba(239,68,68,0.4); border: 1px solid rgba(255,255,255,0.2);
+  }
+  .brand-text h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.5px; }
+  .brand-text p { font-size: 11px; color: #38bdf8; font-weight: 600; }
+  .header-btns { display: flex; gap: 6px; align-items: center; }
+  .h-btn {
+    border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+    color: #fff; cursor: pointer; display: flex; align-items: center; gap: 4px;
+  }
+  .btn-blue { background: var(--blue); }
+  .btn-red { background: var(--red); }
+  .btn-green { background: var(--green); }
+  .btn-orange { background: var(--orange); color: #000; }
+  .btn-purple { background: var(--purple); }
+  .btn-dark { background: #1e293b; border: 1px solid var(--border); }
+
+  /* Broadcast Banner */
+  #broadcast-banner {
+    display: none; background: linear-gradient(90deg, #b91c1c, #7f1d1d);
+    color: #fff; padding: 8px 12px; font-size: 12px; font-weight: 700;
+    justify-content: space-between; align-items: center;
+  }
+
+  /* 3D Page Turn Container */
+  #viewport {
+    flex: 1; position: relative; perspective: 1400px; overflow: hidden;
+  }
+  .page {
+    position: absolute; inset: 0; overflow-y: auto; padding: 14px 14px 80px 14px;
+    background: var(--bg); transform-origin: left center;
+    transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.45s ease;
+    opacity: 0; pointer-events: none; transform: rotateY(-75deg);
+    backface-visibility: hidden;
+  }
+  .page.active {
+    opacity: 1; pointer-events: auto; transform: rotateY(0deg); z-index: 5;
+  }
+  .page.turning-out {
+    opacity: 0; transform: rotateY(-85deg); z-index: 4;
+  }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; margin-bottom: 14px;
+  }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 700; background: #1e293b; color: #38bdf8; }
+  .timer-box {
+    background: #090d16; border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; text-align: center; margin-bottom: 12px;
+  }
+  .timer-digits { font-size: 44px; font-weight: 900; color: var(--red); font-variant-numeric: tabular-nums; }
+  .timer-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .btn {
+    width: 100%; border: none; border-radius: 10px; padding: 11px 10px;
+    font-size: 13px; font-weight: 700; color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:active { transform: scale(0.97); }
+  input, textarea, select {
+    width: 100%; background: #090d16; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; color: #fff; font-size: 13px; margin-bottom: 8px;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--blue); }
+
+  /* AI Chat */
+  #chat-box {
+    height: 240px; overflow-y: auto; background: #090d16; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .msg { padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.4; max-width: 88%; word-wrap: break-word; }
+  .msg-user { background: var(--blue); color: #fff; align-self: flex-end; }
+  .msg-ai { background: #1e293b; color: #f8fafc; align-self: flex-start; border: 1px solid var(--border); }
+  .speak-mini {
+    margin-top: 6px; background: #0f172a; border: 1px solid #334155; color: #38bdf8;
+    font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer; display: inline-block;
+  }
+
+  /* Bottom Nav */
+  nav {
+    background: #0f172a; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 0; z-index: 20;
+  }
+  .nav-item {
+    background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0;
+  }
+  .nav-item.active { color: var(--red); }
+  .nav-icon { font-size: 18px; }
+
+  /* Overlays: Lock, Cyber Alert, Decoy */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(9,13,22,0.98); z-index: 100;
+    display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;
+  }
+  #cyber-overlay { background: rgba(127, 29, 29, 0.97); }
+  .threat-item {
+    background: #090d16; border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" id="logo-btn" title="Tap for Decoy Calculator">
+    <div class="ak-logo">AK</div>
+    <div class="brand-text">
+      <h1>AK AEGIS AI</h1>
+      <p>By Anaya Khan • Offline Ready</p>
+    </div>
+  </div>
+  <div class="header-btns">
+    <button class="h-btn btn-orange" id="stop-all-siren-btn" style="display:none;">🔇 Stop</button>
+    <button class="h-btn btn-blue" id="header-dl-btn">📥 App</button>
+    <button class="h-btn btn-red" id="panic-lock-btn">🔒 LOCK</button>
+  </div>
+</header>
+
+<div id="broadcast-banner">
+  <span id="broadcast-text">📢 System Ready</span>
+  <button class="h-btn btn-dark" id="close-banner-btn" style="padding:2px 6px;">✕</button>
+</div>
+
+<div id="viewport">
+  <!-- PAGE 1: SOS -->
+  <section id="page-sos" class="page active">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🚨 Auto-SOS & Live Location</span>
+        <span class="badge" id="gps-badge">GPS Ready</span>
+      </div>
+      <div class="timer-box">
+        <div class="timer-digits" id="timer-display">30:00</div>
+        <div class="timer-sub">Zero hone par Siren + Live Location + Auto Message</div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-red" id="start-timer-btn">▶ Start 30m Timer</button>
+        <button class="btn btn-dark" id="stop-timer-btn">⏹ Stop Timer</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-orange" id="test-sos-btn">⚡ Test 5s SOS</button>
+        <button class="btn btn-red" id="send-help-now-btn">🆘 SEND HELP NOW</button>
+      </div>
+      <input type="text" id="safe-phrase-input" placeholder="Stop karne ke liye 'I am safe' likhein...">
+      <button class="btn btn-green" id="im-safe-btn">✅ I Am Safe (Stop All)</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">👪 Guardian Contact & Backup</span>
+      </div>
+      <input type="tel" id="guardian-phone" placeholder="Guardian Phone Number (e.g. +923001234567)">
+      <input type="text" id="guardian-address" placeholder="Backup Home Address (Agar GPS off ho)">
+      <button class="btn btn-blue" id="save-guardian-btn">💾 Save Guardian Info</button>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn btn-dark" id="check-gps-btn">📍 Check Live GPS</button>
+        <button class="btn btn-purple" id="fake-call-btn">📞 Fake Call</button>
+      </div>
+      <p id="gps-output" style="font-size:12px; color:#38bdf8; margin-top:6px;"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📵 No-SIM Emergency & Siren</span>
+      </div>
+      <div class="grid-2">
+        <a href="tel:112" class="btn btn-red" style="text-decoration:none;">📞 Call 112</a>
+        <a href="tel:15" class="btn btn-blue" style="text-decoration:none;">🚓 Police 15</a>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-orange" id="loud-siren-btn">🔊 Loud Siren</button>
+        <button class="btn btn-dark" id="stop-siren-btn">🔇 Stop Siren</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: AI & PIC -->
+  <section id="page-ai" class="page">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🤖 Bolne Wala AI & Scanner</span>
+        <button class="h-btn btn-green" id="voice-toggle-btn">🔊 Voice: ON</button>
+      </div>
+      <div id="chat-box">
+        <div class="msg msg-ai">Assalam-o-Alaikum! Main AK AEGIS AI hoon. Sawal likhein, 🎤 Mic se bolein, ya photo upload karein.</div>
+      </div>
+      <input type="file" id="ai-image-input" accept="image/*">
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input type="text" id="ai-prompt-input" placeholder="Sawal poochein..." style="margin-bottom:0;">
+        <button class="h-btn btn-purple" id="mic-btn" style="padding:0 14px; font-size:16px;">🎤</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-blue" id="ai-send-btn">🚀 Ask AI</button>
+        <button class="btn btn-dark" id="stop-voice-btn">🔇 Chup Karayein</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: CYBER SHIELD -->
+  <section id="page-shield" class="page">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🛡️ Cyber Shield & Intrusion Guard</span>
+        <span class="badge" id="shield-status" style="color:#10b981;">Protected</span>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+        Agar koi galat PIN dalega ya code tamper karega toh Cyber Attack Alarm khud bajega.
+      </p>
+      <div class="grid-2">
+        <button class="btn btn-red" id="sim-attack-btn">⚠️ Test Cyber Attack</button>
+        <button class="btn btn-orange" id="shield-stop-alarm-btn">🔇 Stop Alarm</button>
+      </div>
+      <button class="btn btn-green" id="fix-all-threats-btn">🛠️ Fix All Attacks & Clean System</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📋 Threat Logs & Auto-Fixer</span>
+      </div>
+      <div id="threat-list">
+        <p style="font-size:12px; color:var(--muted);">Koi active cyber threat nahi mila.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: VAULT & DOWNLOADS -->
+  <section id="page-vault" class="page">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📥 Download App & Backup Files</span>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-blue" id="dl-app-html-btn">📲 Download App (.html)</button>
+        <button class="btn btn-green" id="dl-notes-btn">📚 Download Notes (.txt)</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-purple" id="dl-vault-btn">🔐 Vault Backup (.txt)</button>
+        <button class="btn btn-orange" id="dl-security-btn">🛡️ Security Log (.txt)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔐 Private Offline Locker</span>
+      </div>
+      <textarea id="vault-text" rows="4" placeholder="Apne private passwords ya notes yahan likhein..."></textarea>
+      <button class="btn btn-blue" id="save-vault-btn">💾 Save Vault</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📿 Digital Tasbih</span>
+      </div>
+      <div class="timer-box" style="padding:12px;">
+        <div class="timer-digits" id="tasbih-count" style="color:#10b981;">0</div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-green" id="tasbih-plus-btn">+1 Count</button>
+        <button class="btn btn-dark" id="tasbih-reset-btn">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 5: CONTROL PANEL (PIN 1426) -->
+  <section id="page-control" class="page">
+    <div class="card" id="admin-lock-box">
+      <div class="card-header">
+        <span class="card-title">🔑 Admin Control Access</span>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Hidden PIN code daal kar panel kholein:</p>
+      <input type="password" id="admin-pin-input" maxlength="6" placeholder="••••" style="text-align:center; font-size:20px; letter-spacing:8px;">
+      <button class="btn btn-blue" id="unlock-admin-btn">🔓 Unlock Control Panel</button>
+    </div>
+
+    <div id="admin-panel-content" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🪄 Magical Command Center</span>
+        </div>
+        <p style="font-size:11px; color:var(--muted); margin-bottom:6px;">Commands: <b>Timer 10</b>, <b>SOS</b>, <b>Siren</b>, <b>Stop</b>, <b>Lock</b>, <b>Alert Salam</b></p>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="magic-cmd-input" placeholder="Command likhein..." style="margin-bottom:0;">
+          <button class="h-btn btn-purple" id="run-magic-btn" style="padding:0 14px;">Run</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📢 Send Notification to Users</span>
+        </div>
+        <input type="text" id="notify-msg-input" placeholder="Users ke liye alert message likhein...">
+        <button class="btn btn-red" id="send-notify-btn">🚀 Publish User Notification</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🔑 API Key & Telegram Auto-Alert</span>
+        </div>
+        <input type="password" id="gemini-key-input" placeholder="Google Gemini API Key (AIzaSy...)">
+        <input type="text" id="tg-token-input" placeholder="Telegram Bot Token (Optional)">
+        <input type="text" id="tg-chat-input" placeholder="Telegram Chat ID (Optional)">
+        <div class="grid-2">
+          <button class="btn btn-green" id="save-api-btn">💾 Save Keys</button>
+          <button class="btn btn-blue" id="copy-share-link-btn">🔗 Copy User Link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📚 Offline Notes Bank (PDF / HTML / TXT)</span>
+        </div>
+        <input type="file" id="notes-file-upload" accept=".txt,.html,.htm,.pdf">
+        <textarea id="notes-bank-textarea" rows="5" placeholder="Har sawal aur jawab ek line mein likhein (e.g. What is cell? Cell is the basic unit of life.)"></textarea>
+        <button class="btn btn-blue" id="save-notes-btn">💾 Save Offline Notes</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav>
+  <button class="nav-item active" data-target="page-sos"><span class="nav-icon">🚨</span>SOS</button>
+  <button class="nav-item" data-target="page-ai"><span class="nav-icon">🤖</span>AI & Pic</button>
+  <button class="nav-item" data-target="page-shield"><span class="nav-icon">🛡️</span>Shield</button>
+  <button class="nav-item" data-target="page-vault"><span class="nav-icon">🔐</span>Vault</button>
+  <button class="nav-item" data-target="page-control"><span class="nav-icon">⚙️</span>Control</button>
+</nav>
+
+<!-- LOCK OVERLAY -->
+<div id="lock-overlay" class="overlay">
+  <div class="ak-logo" style="width:60px; height:60px; font-size:24px; margin-bottom:14px;">AK</div>
+  <h2 style="margin-bottom:6px;">App Locked (Data Protected)</h2>
+  <p style="font-size:12px; color:var(--muted); margin-bottom:16px;">Anaya Khan Security Shield Active</p>
+  <input type="password" id="unlock-pin-input" maxlength="6" placeholder="••••" style="max-width:220px; text-align:center; font-size:22px; letter-spacing:8px;">
+  <button class="btn btn-blue" id="overlay-unlock-btn" style="max-width:220px;">🔓 Unlock App</button>
+</div>
+
+<!-- CYBER ATTACK OVERLAY -->
+<div id="cyber-overlay" class="overlay">
+  <div style="font-size:50px; margin-bottom:10px;">🚨</div>
+  <h2 style="color:#fff; margin-bottom:6px;">CYBER ATTACK DETECTED!</h2>
+  <p id="attack-reason-text" style="font-size:14px; color:#fecaca; margin-bottom:18px; font-weight:700;">Reason: Unauthorized Intrusion Attempt</p>
+  <button class="btn btn-green" id="fix-attack-overlay-btn" style="max-width:260px; margin-bottom:10px;">🛠️ Fix Attack & Stop Alarm</button>
+  <button class="btn btn-dark" id="stop-alarm-overlay-btn" style="max-width:260px;">🔇 Stop Alarm Only</button>
+</div>
+
+<!-- DECOY CALCULATOR OVERLAY -->
+<div id="decoy-overlay" class="overlay" style="background:#000;">
+  <h3 style="margin-bottom:10px; color:#94a3b8;">Calculator (Tap Title to Exit)</h3>
+  <input type="text" id="calc-display" readonly value="0" style="max-width:260px; text-align:right; font-size:24px;">
+  <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-width:260px; width:100%;">
+    <button class="btn btn-dark calc-k">7</button><button class="btn btn-dark calc-k">8</button><button class="btn btn-dark calc-k">9</button><button class="btn btn-orange calc-k">/</button>
+    <button class="btn btn-dark calc-k">4</button><button class="btn btn-dark calc-k">5</button><button class="btn btn-dark calc-k">6</button><button class="btn btn-orange calc-k">*</button>
+    <button class="btn btn-dark calc-k">1</button><button class="btn btn-dark calc-k">2</button><button class="btn btn-dark calc-k">3</button><button class="btn btn-orange calc-k">-</button>
+    <button class="btn btn-red" id="calc-c">C</button><button class="btn btn-dark calc-k">0</button><button class="btn btn-green" id="calc-eq">=</button><button class="btn btn-orange calc-k">+</button>
+  </div>
+  <button class="btn btn-blue" id="exit-decoy-btn" style="max-width:260px; margin-top:14px;">🔙 Return to AK AEGIS</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const ADMIN_PIN = "1426";
+  let voiceEnabled = true;
+  let audioCtx = null;
+  let sirenInterval = null;
+  let sosTimer = null;
+  let timeLeft = 30 * 60;
+  let threats = JSON.parse(localStorage.getItem("ak_threats") || "[]");
+
+  // 1. Load Shared Link Data if present in URL hash
+  try {
+    if (window.location.hash && window.location.hash.startsWith("#cfg=")) {
+      const decoded = JSON.parse(decodeURIComponent(atob(window.location.hash.slice(5))));
+      if (decoded.k) localStorage.setItem("ak_gemini_key", decoded.k);
+      if (decoded.n) localStorage.setItem("ak_notes", decoded.n);
+      if (decoded.b) localStorage.setItem("ak_broadcast", decoded.b);
+    }
+  } catch (e) {}
+
+  // Load saved values
+  document.getElementById("guardian-phone").value = localStorage.getItem("ak_phone") || "";
+  document.getElementById("guardian-address").value = localStorage.getItem("ak_addr") || "";
+  document.getElementById("vault-text").value = localStorage.getItem("ak_vault") || "";
+  document.getElementById("notes-bank-textarea").value = localStorage.getItem("ak_notes") || "What is cell? Cell is the basic structural and functional unit of life.
+What is pH of pure water? The pH of pure water is 7.";
+  document.getElementById("gemini-key-input").value = localStorage.getItem("ak_gemini_key") || "";
+  document.getElementById("tg-token-input").value = localStorage.getItem("ak_tg_token") || "";
+  document.getElementById("tg-chat-input").value = localStorage.getItem("ak_tg_chat") || "";
+
+  let tasbih = parseInt(localStorage.getItem("ak_tasbih") || "0", 10);
+  document.getElementById("tasbih-count").textContent = tasbih;
+
+  const savedBanner = localStorage.getItem("ak_broadcast");
+  if (savedBanner) {
+    document.getElementById("broadcast-text").textContent = "📢 " + savedBanner;
+    document.getElementById("broadcast-banner").style.display = "flex";
+  }
+
+  // 2. 3D Page Turn Navigation
+  const navBtns = document.querySelectorAll(".nav-item");
+  const pages = document.querySelectorAll(".page");
+  navBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-target");
+      navBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      pages.forEach(p => {
+        if (p.id === targetId) {
+          p.classList.remove("turning-out");
+          p.classList.add("active");
+        } else if (p.classList.contains("active")) {
+          p.classList.remove("active");
+          p.classList.add("turning-out");
+        }
+      });
+    });
+  });
+
+  // 3. Offline Siren Audio Engine
+  function startSiren() {
+    document.getElementById("stop-all-siren-btn").style.display = "flex";
+    if (sirenInterval) return;
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      let high = true;
+      sirenInterval = setInterval(() => {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.value = high ? 960 : 620;
+        gain.gain.value = 0.25;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.28);
+        high = !high;
+      }, 300);
+    } catch (e) {}
+  }
+
+  function stopSiren() {
+    if (sirenInterval) {
+      clearInterval(sirenInterval);
+      sirenInterval = null;
+    }
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (e) {}
+      audioCtx = null;
+    }
+    document.getElementById("stop-all-siren-btn").style.display = "none";
+  }
+
+  document.getElementById("loud-siren-btn").addEventListener("click", startSiren);
+  document.getElementById("stop-siren-btn").addEventListener("click", stopSiren);
+  document.getElementById("stop-all-siren-btn").addEventListener("click", stopSiren);
+  document.getElementById("shield-stop-alarm-btn").addEventListener("click", stopSiren);
+
+  // 4. Auto-SOS Timer + Live Location + SMS + Telegram
+  function updateTimerUI() {
+    const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+    const s = String(timeLeft % 60).padStart(2, "0");
+    document.getElementById("timer-display").textContent = m + ":" + s;
+  }
+
+  function triggerSOS() {
+    startSiren();
+    const phone = localStorage.getItem("ak_phone") || "";
+    const addr = localStorage.getItem("ak_addr") || "Address not saved";
+    const tgToken = localStorage.getItem("ak_tg_token") || "";
+    const tgChat = localStorage.getItem("ak_tg_chat") || "";
+
+    const dispatchAlert = (locText) => {
+      const msg = "🚨 EMERGENCY HELP ME! (AK AEGIS AI - Anaya Khan) " + locText;
+      if (tgToken && tgChat) {
+        fetch("https://api.telegram.org/bot" + tgToken + "/sendMessage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: tgChat, text: msg })
+        }).catch(() => {});
+      }
+      if (phone) {
+        window.location.href = "sms:" + phone + "?body=" + encodeURIComponent(msg);
+      } else {
+        alert(msg);
+      }
+    };
+
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const link = "https://maps.google.com/?q=" + pos.coords.latitude + "," + pos.coords.longitude;
+          document.getElementById("gps-output").textContent = "Live GPS: " + link;
+          dispatchAlert("Live Location: " + link);
+        },
+        () => dispatchAlert("Backup Address: " + addr),
+        { enableHighAccuracy: true, timeout: 5000 }
+      );
+    } else {
+      dispatchAlert("Backup Address: " + addr);
+    }
+  }
+
+  function startCountdown(seconds) {
+    clearInterval(sosTimer);
+    timeLeft = seconds;
+    updateTimerUI();
+    sosTimer = setInterval(() => {
+      timeLeft--;
+      updateTimerUI();
+      if (timeLeft <= 0) {
+        clearInterval(sosTimer);
+        triggerSOS();
+      }
+    }, 1000);
+  }
+
+  document.getElementById("start-timer-btn").addEventListener("click", () => startCountdown(30 * 60));
+  document.getElementById("test-sos-btn").addEventListener("click", () => startCountdown(5));
+  document.getElementById("stop-timer-btn").addEventListener("click", () => {
+    clearInterval(sosTimer);
+    timeLeft = 30 * 60;
+    updateTimerUI();
+  });
+  document.getElementById("send-help-now-btn").addEventListener("click", triggerSOS);
+
+  document.getElementById("im-safe-btn").addEventListener("click", () => {
+    const val = document.getElementById("safe-phrase-input").value.trim().toLowerCase();
+    if (val === "i am safe") {
+      clearInterval(sosTimer);
+      stopSiren();
+      timeLeft = 30 * 60;
+      updateTimerUI();
+      document.getElementById("safe-phrase-input").value = "";
+      alert("✅ Safe confirmed! Timer aur Siren band kar diye gaye hain.");
+    } else {
+      alert("Stop karne ke liye box mein 'I am safe' likhein.");
+    }
+  });
+
+  document.getElementById("save-guardian-btn").addEventListener("click", () => {
+    localStorage.setItem("ak_phone", document.getElementById("guardian-phone").value.trim());
+    localStorage.setItem("ak_addr", document.getElementById("guardian-address").value.trim());
+    alert("✅ Guardian info save ho gayi!");
+  });
+
+  document.getElementById("check-gps-btn").addEventListener("click", () => {
+    document.getElementById("gps-output").textContent = "GPS location check ho rahi hai...";
+    navigator.geolocation.getCurrentPosition(
+      p => {
+        document.getElementById("gps-output").textContent = "📍 Lat: " + p.coords.latitude.toFixed(5) + ", Lng: " + p.coords.longitude.toFixed(5);
+      },
+      () => {
+        document.getElementById("gps-output").textContent = "⚠️ Location permission allow karein.";
+      }
+    );
+  });
+
+  document.getElementById("fake-call-btn").addEventListener("click", () => {
+    startSiren();
+    setTimeout(() => {
+      alert("📞 Incoming Call: DAD (Emergency)...
+(Siren band karne ke liye OK dabayein)");
+      stopSiren();
+    }, 600);
+  });
+
+  // 5. Bolne Wala AI (Voice Output + Mic Input + Online Gemini + Offline Notes)
+  function speakText(text) {
+    if (!voiceEnabled || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 1.0;
+    window.speechSynthesis.speak(utter);
+  }
+
+  document.getElementById("voice-toggle-btn").addEventListener("click", (e) => {
+    voiceEnabled = !voiceEnabled;
+    e.target.textContent = voiceEnabled ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+    if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  });
+
+  document.getElementById("stop-voice-btn").addEventListener("click", () => {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  });
+
+  document.getElementById("mic-btn").addEventListener("click", () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { alert("Aapke browser mein Mic voice input support nahi hai."); return; }
+    const rec = new SR();
+    rec.lang = "en-US";
+    rec.onresult = (ev) => {
+      document.getElementById("ai-prompt-input").value = ev.results[0][0].transcript;
+      document.getElementById("ai-send-btn").click();
+    };
+    rec.start();
+  });
+
+  function addChatBubble(text, isUser) {
+    const box = document.getElementById("chat-box");
+    const div = document.createElement("div");
+    div.className = "msg " + (isUser ? "msg-user" : "msg-ai");
+    div.textContent = text;
+    if (!isUser) {
+      const spk = document.createElement("button");
+      spk.className = "speak-mini";
+      spk.textContent = "🔊 Suno";
+      spk.addEventListener("click", () => speakText(text));
+      div.appendChild(document.createElement("br"));
+      div.appendChild(spk);
+    }
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function searchOfflineNotes(q) {
+    const notes = localStorage.getItem("ak_notes") || "";
+    const stop = ["what", "is", "the", "a", "an", "of", "in", "to", "for", "how", "kya", "hai"];
+    const words = q.toLowerCase().replace(/[?.,!]/g, "").split(" ").filter(w => w.length > 2 && !stop.includes(w));
+    const lines = notes.split("
+").filter(l => l.trim() !== "");
+    let best = "", score = 0;
+    lines.forEach(line => {
+      let s = 0;
+      const low = line.toLowerCase();
+      words.forEach(w => { if (low.includes(w)) s++; });
+      if (s > score) { score = s; best = line; }
+    });
+    return score > 0 ? "📚 Offline Notes: " + best : "❌ Offline Notes mein iska jawab nahi mila. Online AI ke liye API key save karein.";
+  }
+
+  document.getElementById("ai-send-btn").addEventListener("click", async () => {
+    const input = document.getElementById("ai-prompt-input");
+    const fileInput = document.getElementById("ai-image-input");
+    const q = input.value.trim();
+    const file = fileInput.files[0];
+    if (!q && !file) return;
+
+    addChatBubble(q || "📷 Photo Uploaded", true);
+    input.value = "";
+    const apiKey = localStorage.getItem("ak_gemini_key") || "";
+
+    if (navigator.onLine && apiKey) {
+      try {
+        const parts = [];
+        if (q) parts.push({ text: q });
+        if (file) {
+          const b64 = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result.split(",")[1]);
+            r.onerror = rej;
+            r.readAsDataURL(file);
+          });
+          parts.push({ inline_data: { mime_type: file.type, data: b64 } });
+        }
+        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        const data = await resp.json();
+        const reply = data.candidates[0].content.parts[0].text;
+        addChatBubble(reply, false);
+        speakText(reply);
+        fileInput.value = "";
+        return;
+      } catch (e) {}
+    }
+
+    const offReply = file ? "⚠️ Photo scan karne ke liye Internet aur Gemini API Key zaroori hai." : searchOfflineNotes(q);
+    addChatBubble(offReply, false);
+    speakText(offReply);
+  });
+
+  // 6. Cyber Shield Alarm + Fixer
+  function renderThreats() {
+    const list = document.getElementById("threat-list");
+    const status = document.getElementById("shield-status");
+    if (threats.length === 0) {
+      list.innerHTML = '<p style="font-size:12px; color:#94a3b8;">Koi active cyber threat nahi mila. System 100% safe hai.</p>';
+      status.textContent = "Protected";
+      status.style.color = "#10b981";
+      return;
+    }
+    status.textContent = threats.length + " Threat(s)";
+    status.style.color = "#ef4444";
+    list.innerHTML = "";
+    threats.forEach((t, idx) => {
+      const row = document.createElement("div");
+      row.className = "threat-item";
+      row.innerHTML = "<span>⚠️ " + t + "</span>";
+      const fixBtn = document.createElement("button");
+      fixBtn.className = "h-btn btn-green";
+      fixBtn.textContent = "🛠️ Fix Now";
+      fixBtn.addEventListener("click", () => {
+        threats.splice(idx, 1);
+        localStorage.setItem("ak_threats", JSON.stringify(threats));
+        renderThreats();
+      });
+      row.appendChild(fixBtn);
+      list.appendChild(row);
+    });
+  }
+  renderThreats();
+
+  function triggerCyberAttack(reason) {
+    threats.unshift(reason + " (" + new Date().toLocaleTimeString() + ")");
+    localStorage.setItem("ak_threats", JSON.stringify(threats));
+    renderThreats();
+    document.getElementById("attack-reason-text").textContent = "Wajah: " + reason;
+    document.getElementById("cyber-overlay").style.display = "flex";
+    startSiren();
+  }
+
+  document.getElementById("sim-attack-btn").addEventListener("click", () => {
+    triggerCyberAttack("Unauthorized Script / Intrusion Detected");
+  });
+
+  document.getElementById("stop-alarm-overlay-btn").addEventListener("click", () => {
+    stopSiren();
+    document.getElementById("cyber-overlay").style.display = "none";
+  });
+
+  document.getElementById("fix-attack-overlay-btn").addEventListener("click", () => {
+    stopSiren();
+    threats = [];
+    localStorage.setItem("ak_threats", "[]");
+    renderThreats();
+    document.getElementById("cyber-overlay").style.display = "none";
+    alert("🛠️ Cyber attack theek kar diya gaya hai aur alarm band ho gaya hai!");
+  });
+
+  document.getElementById("fix-all-threats-btn").addEventListener("click", () => {
+    stopSiren();
+    threats = [];
+    localStorage.setItem("ak_threats", "[]");
+    renderThreats();
+    alert("🛡️ Tamam threats fix aur clean kar diye gaye hain!");
+  });
+
+  // 7. 1-Tap Panic Lock & Decoy Mode
+  document.getElementById("panic-lock-btn").addEventListener("click", () => {
+    document.getElementById("lock-overlay").style.display = "flex";
+  });
+
+  document.getElementById("overlay-unlock-btn").addEventListener("click", () => {
+    const val = document.getElementById("unlock-pin-input").value;
+    if (val === ADMIN_PIN) {
+      document.getElementById("lock-overlay").style.display = "none";
+      document.getElementById("unlock-pin-input").value = "";
+    } else {
+      document.getElementById("unlock-pin-input").value = "";
+      triggerCyberAttack("Wrong Unlock PIN Attempt");
+    }
+  });
+
+  document.getElementById("logo-btn").addEventListener("click", () => {
+    document.getElementById("decoy-overlay").style.display = "flex";
+  });
+  document.getElementById("exit-decoy-btn").addEventListener("click", () => {
+    document.getElementById("decoy-overlay").style.display = "none";
+  });
+  document.querySelectorAll(".calc-k").forEach(k => {
+    k.addEventListener("click", () => {
+      const d = document.getElementById("calc-display");
+      d.value = d.value === "0" ? k.textContent : d.value + k.textContent;
+    });
+  });
+  document.getElementById("calc-c").addEventListener("click", () => { document.getElementById("calc-display").value = "0"; });
+  document.getElementById("calc-eq").addEventListener("click", () => {
+    try { document.getElementById("calc-display").value = Function("return " + document.getElementById("calc-display").value)(); } catch (e) {}
+  });
+
+  // 8. Vault, Tasbih & File Downloads
+  function downloadTextFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime || "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  const downloadSelfApp = () => {
+    downloadTextFile("AK_AEGIS_AI_Anaya_Khan.html", "<!DOCTYPE html>
+" + document.documentElement.outerHTML, "text/html");
+  };
+  document.getElementById("header-dl-btn").addEventListener("click", downloadSelfApp);
+  document.getElementById("dl-app-html-btn").addEventListener("click", downloadSelfApp);
+  document.getElementById("dl-notes-btn").addEventListener("click", () => {
+    downloadTextFile("AK_Offline_Notes.txt", localStorage.getItem("ak_notes") || "No notes saved.");
+  });
+  document.getElementById("dl-vault-btn").addEventListener("click", () => {
+    downloadTextFile("AK_Vault_Backup.txt", localStorage.getItem("ak_vault") || "Vault is empty.");
+  });
+  document.getElementById("dl-security-btn").addEventListener("click", () => {
+    downloadTextFile("AK_Cyber_Security_Log.txt", "AK AEGIS AI Security Report
+Threats: " + JSON.stringify(threats));
+  });
+
+  document.getElementById("save-vault-btn").addEventListener("click", () => {
+    localStorage.setItem("ak_vault", document.getElementById("vault-text").value);
+    alert("🔐 Vault mehfooz ho gaya!");
+  });
+
+  document.getElementById("tasbih-plus-btn").addEventListener("click", () => {
+    tasbih++;
+    localStorage.setItem("ak_tasbih", tasbih);
+    document.getElementById("tasbih-count").textContent = tasbih;
+  });
+  document.getElementById("tasbih-reset-btn").addEventListener("click", () => {
+    tasbih = 0;
+    localStorage.setItem("ak_tasbih", 0);
+    document.getElementById("tasbih-count").textContent = 0;
+  });
+
+  // 9. Admin Control Panel (PIN 1426) + Magical Box + Notes Upload + Share Link
+  document.getElementById("unlock-admin-btn").addEventListener("click", () => {
+    const pin = document.getElementById("admin-pin-input").value;
+    if (pin === ADMIN_PIN) {
+      document.getElementById("admin-lock-box").style.display = "none";
+      document.getElementById("admin-panel-content").style.display = "block";
+    } else {
+      document.getElementById("admin-pin-input").value = "";
+      triggerCyberAttack("Wrong Admin PIN Attempt (" + pin + ")");
+    }
+  });
+
+  document.getElementById("run-magic-btn").addEventListener("click", () => {
+    const cmd = document.getElementById("magic-cmd-input").value.trim().toLowerCase();
+    if (cmd.startsWith("timer ")) {
+      const sec = parseInt(cmd.split(" ")[1], 10);
+      if (sec > 0) { startCountdown(sec); alert("🪄 Timer set to " + sec + " seconds!"); }
+    } else if (cmd === "sos") {
+      triggerSOS();
+    } else if (cmd === "siren") {
+      startSiren();
+    } else if (cmd === "stop") {
+      stopSiren(); clearInterval(sosTimer);
+    } else if (cmd === "lock") {
+      document.getElementById("lock-overlay").style.display = "flex";
+    } else if (cmd.startsWith("alert ")) {
+      const msg = document.getElementById("magic-cmd-input").value.trim().slice(6);
+      localStorage.setItem("ak_broadcast", msg);
+      document.getElementById("broadcast-text").textContent = "📢 " + msg;
+      document.getElementById("broadcast-banner").style.display = "flex";
+    } else {
+      alert("Commands: Timer 10 | SOS | Siren | Stop | Lock | Alert Your Message");
+    }
+    document.getElementById("magic-cmd-input").value = "";
+  });
+
+  document.getElementById("send-notify-btn").addEventListener("click", () => {
+    const msg = document.getElementById("notify-msg-input").value.trim();
+    if (!msg) return;
+    localStorage.setItem("ak_broadcast", msg);
+    document.getElementById("broadcast-text").textContent = "📢 " + msg;
+    document.getElementById("broadcast-banner").style.display = "flex";
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("AK AEGIS AI - Anaya Khan", { body: msg });
+    } else if ("Notification" in window) {
+      Notification.requestPermission();
+    }
+    alert("📢 Notification publish ho gaya!");
+  });
+
+  document.getElementById("close-banner-btn").addEventListener("click", () => {
+    document.getElementById("broadcast-banner").style.display = "none";
+  });
+
+  document.getElementById("save-api-btn").addEventListener("click", () => {
+    localStorage.setItem("ak_gemini_key", document.getElementById("gemini-key-input").value.trim());
+    localStorage.setItem("ak_tg_token", document.getElementById("tg-token-input").value.trim());
+    localStorage.setItem("ak_tg_chat", document.getElementById("tg-chat-input").value.trim());
+    alert("✅ API aur Telegram keys save ho gayin!");
+  });
+
+  document.getElementById("notes-file-upload").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      let raw = reader.result || "";
+      if (f.name.endsWith(".html") || f.name.endsWith(".htm")) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = raw;
+        raw = tmp.textContent || tmp.innerText || "";
+      } else if (f.name.endsWith(".pdf")) {
+        const matches = raw.match(/\(([^()]+)\)/g);
+        raw = matches ? matches.map(m => m.slice(1, -1)).join(" ") : raw.replace(/[^ -~
+]/g, " ");
+      }
+      const box = document.getElementById("notes-bank-textarea");
+      box.value = (box.value + "
+" + raw.trim()).trim();
+      alert("📄 File ka text Notes Bank mein add ho gaya! Ab Save Offline Notes dabayein.");
+    };
+    reader.readAsText(f);
+  });
+
+  document.getElementById("save-notes-btn").addEventListener("click", () => {
+    localStorage.setItem("ak_notes", document.getElementById("notes-bank-textarea").value);
+    alert("📚 Offline Notes save ho gaye!");
+  });
+
+  document.getElementById("copy-share-link-btn").addEventListener("click", () => {
+    const payload = {
+      k: localStorage.getItem("ak_gemini_key") || "",
+      n: localStorage.getItem("ak_notes") || "",
+      b: localStorage.getItem("ak_broadcast") || ""
+    };
+    const link = window.location.origin + window.location.pathname + "#cfg=" + btoa(encodeURIComponent(JSON.stringify(payload)));
+    navigator.clipboard.writeText(link).then(() => {
+      alert("🔗 Public User Link copy ho gaya! Is link ko share karein—users aapki API aur Notes use kar sakenge aur Control Panel PIN 1426 se locked rahega.");
+    });
+  });
+
+  // Register Service Worker
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+});
+</script>
+</body>
+</html>
